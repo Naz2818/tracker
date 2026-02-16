@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lubna's Mindfulness Growth Tracker</title>
+    
+    <!-- PWA Support -->
+    <meta name="description" content="Track your spiritual growth, study habits, sleep, and manifestations">
+    <meta name="theme-color" content="#1a5f4f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lubna's Tracker">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🌙%3C/text%3E%3C/svg%3E">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a5f4f;
+            --primary-light: #2d8a73;
+            --secondary: #d4a574;
+            --accent: #e8b86d;
+            --background: #f8f6f3;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #1a5f4f 0%, #2d8a73 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--gradient);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(26, 95, 79, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .date-display {
+            margin-top: 20px;
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        /* Affirmation Section */
+        .affirmation-section {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 100%);
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(212, 165, 116, 0.15);
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .affirmation-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.3em;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .affirmation-text {
+            font-size: 1.2em;
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .affirmation-refresh {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .affirmation-refresh:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 95, 79, 0.3);
+        }
+
+        .category-btn {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .category-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--gradient);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(26, 95, 79, 0.2);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.5em;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Prayer Tracker */
+        .prayers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .prayer-item {
+            padding: 15px;
+            background: var(--background);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .prayer-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .prayer-item.completed {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-color: var(--success);
+        }
+
+        .prayer-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .prayer-status {
+            font-size: 2em;
+        }
+
+        /* Input Fields */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .input-field, .textarea-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus, .textarea-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 95, 79, 0.1);
+        }
+
+        .textarea-field {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Study Sessions */
+        .study-sessions {
+            display: grid;
+            gap: 15px;
+        }
+
+        .session-item {
+            display: grid;
+            grid-template-columns: 100px 1fr 80px;
+            gap: 10px;
+            align-items: center;
+            padding: 15px;
+            background: var(--background);
+            border-radius: 10px;
+        }
+
+        .session-label {
+            font-weight: 500;
+        }
+
+        .hours-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .session-total {
+            text-align: right;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Stats Display */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--background);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Save Button */
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(26, 95, 79, 0.2);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 95, 79, 0.3);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Reminders Section */
+        .reminder-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--background);
+            border-radius: 10px;
+            border: 2px solid var(--border);
+        }
+
+        .reminder-time {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 80px;
+        }
+
+        .reminder-text {
+            flex: 1;
+        }
+
+        .reminder-toggle {
+            width: 50px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reminder-toggle.active {
+            background: var(--success);
+        }
+
+        .reminder-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s;
+        }
+
+        .reminder-toggle.active::after {
+            left: 27px;
+        }
+
+        /* History Section */
+        .history-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .history-item {
+            padding: 15px;
+            background: var(--background);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-date {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .history-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.3);
+            animation: slideInRight 0.4s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                min-width: 100%;
+            }
+
+            .prayers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .session-item {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient);
+            transition: width 0.5s ease;
+        }
+
+        .sleep-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1>🌙 Lubna's Mindfulness Growth Tracker</h1>
+                <p class="header-subtitle">Track your spiritual journey, study progress, and wellness</p>
+                <div class="date-display" id="currentDate"></div>
+            </div>
+        </div>
+
+        <!-- Daily Affirmation -->
+        <div class="affirmation-section">
+            <div class="affirmation-title">
+                <span class="icon">✨</span>
+                <span>Daily Manifestation & Affirmations</span>
+            </div>
+            
+            <!-- Category Selector -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
+                <button class="category-btn active" onclick="changeAffirmationCategory('spiritual')" data-category="spiritual">
+                    🕌 Spiritual
+                </button>
+                <button class="category-btn" onclick="changeAffirmationCategory('money')" data-category="money">
+                    💰 Money
+                </button>
+                <button class="category-btn" onclick="changeAffirmationCategory('love')" data-category="love">
+                    ❤️ Love
+                </button>
+                <button class="category-btn" onclick="changeAffirmationCategory('abundance')" data-category="abundance">
+                    🌟 Abundance
+                </button>
+                <button class="category-btn" onclick="changeAffirmationCategory('career')" data-category="career">
+                    🎖️ Career
+                </button>
+                <button class="category-btn" onclick="changeAffirmationCategory('self_confidence')" data-category="self_confidence">
+                    💪 I Am The Best
+                </button>
+            </div>
+            
+            <div class="affirmation-text" id="affirmationText"></div>
+            <button class="affirmation-refresh" onclick="generateAffirmation()">Get New Affirmation</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('spiritual')">
+                <span class="icon">🕌</span> Spiritual
+            </button>
+            <button class="tab-btn" onclick="switchTab('study')">
+                <span class="icon">📚</span> Study
+            </button>
+            <button class="tab-btn" onclick="switchTab('sleep')">
+                <span class="icon">💤</span> Sleep
+            </button>
+            <button class="tab-btn" onclick="switchTab('manifestation')">
+                <span class="icon">✨</span> Manifestation
+            </button>
+            <button class="tab-btn" onclick="switchTab('reminders')">
+                <span class="icon">🔔</span> Reminders
+            </button>
+            <button class="tab-btn" onclick="switchTab('history')">
+                <span class="icon">📊</span> History
+            </button>
+        </div>
+
+        <!-- Spiritual Section -->
+        <div id="spiritual" class="content-section active">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">🕌</span>
+                    Prayer Tracker
+                </h2>
+                <div class="prayers-grid">
+                    <div class="prayer-item" onclick="togglePrayer('fajr')">
+                        <div class="prayer-name">Fajr</div>
+                        <div class="prayer-status" id="fajr-status">⭕</div>
+                    </div>
+                    <div class="prayer-item" onclick="togglePrayer('dhuhr')">
+                        <div class="prayer-name">Dhuhr</div>
+                        <div class="prayer-status" id="dhuhr-status">⭕</div>
+                    </div>
+                    <div class="prayer-item" onclick="togglePrayer('asr')">
+                        <div class="prayer-name">Asr</div>
+                        <div class="prayer-status" id="asr-status">⭕</div>
+                    </div>
+                    <div class="prayer-item" onclick="togglePrayer('maghrib')">
+                        <div class="prayer-name">Maghrib</div>
+                        <div class="prayer-status" id="maghrib-status">⭕</div>
+                    </div>
+                    <div class="prayer-item" onclick="togglePrayer('isha')">
+                        <div class="prayer-name">Isha</div>
+                        <div class="prayer-status" id="isha-status">⭕</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="prayerCompletion">0%</div>
+                    <div class="stat-label">Today's Completion</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="prayerProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📖</span>
+                    Quran Reading
+                </h2>
+                <div class="input-group">
+                    <label class="input-label">Surah or Ayat Read Today</label>
+                    <input type="text" class="input-field" id="quranReading" placeholder="e.g., Surah Al-Kahf, Ayat Al-Kursi">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">⭐</span>
+                    Good Deed of the Day
+                </h2>
+                <div class="input-group">
+                    <label class="input-label">What good deed did you do today?</label>
+                    <textarea class="textarea-field" id="goodDeed" placeholder="Describe a positive action you took today..."></textarea>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveSpiritual()">Save Spiritual Progress</button>
+        </div>
+
+        <!-- Study Section -->
+        <div id="study" class="content-section">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📚</span>
+                    Study Sessions (Goal: 10-12 hours)
+                </h2>
+                <div class="study-sessions">
+                    <div class="session-item">
+                        <div class="session-label">Session 1</div>
+                        <input type="number" class="hours-input" id="study1" min="0" max="12" step="0.5" placeholder="0" oninput="updateStudyTotal()">
+                        <div class="session-total">hours</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="session-label">Session 2</div>
+                        <input type="number" class="hours-input" id="study2" min="0" max="12" step="0.5" placeholder="0" oninput="updateStudyTotal()">
+                        <div class="session-total">hours</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="session-label">Session 3</div>
+                        <input type="number" class="hours-input" id="study3" min="0" max="12" step="0.5" placeholder="0" oninput="updateStudyTotal()">
+                        <div class="session-total">hours</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="session-label">Session 4</div>
+                        <input type="number" class="hours-input" id="study4" min="0" max="12" step="0.5" placeholder="0" oninput="updateStudyTotal()">
+                        <div class="session-total">hours</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="session-label">Session 5</div>
+                        <input type="number" class="hours-input" id="study5" min="0" max="12" step="0.5" placeholder="0" oninput="updateStudyTotal()">
+                        <div class="session-total">hours</div>
+                    </div>
+                </div>
+
+                <div class="stat-card" style="margin-top: 20px;">
+                    <div class="stat-value" id="studyTotal">0</div>
+                    <div class="stat-label">Total Hours Today</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="studyProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📝</span>
+                    Study Details
+                </h2>
+                <div class="input-group">
+                    <label class="input-label">Subject/Topics Studied</label>
+                    <input type="text" class="input-field" id="studySubject" placeholder="e.g., Mathematics, Biology">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Focus Level (1-10)</label>
+                    <input type="number" class="input-field" id="focusLevel" min="1" max="10" placeholder="Rate your focus">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Notes</label>
+                    <textarea class="textarea-field" id="studyNotes" placeholder="Any observations or challenges..."></textarea>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveStudy()">Save Study Progress</button>
+        </div>
+
+        <!-- Sleep Section -->
+        <div id="sleep" class="content-section">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">💤</span>
+                    Sleep Tracker (Goal: 6 hours deep sleep)
+                </h2>
+                <div class="sleep-inputs">
+                    <div class="input-group">
+                        <label class="input-label">Bedtime</label>
+                        <input type="time" class="input-field" id="bedtime">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Wake Time</label>
+                        <input type="time" class="input-field" id="wakeTime">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Total Sleep (hours)</label>
+                        <input type="number" class="input-field" id="totalSleep" min="0" max="24" step="0.5" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Deep Sleep (hours)</label>
+                        <input type="number" class="input-field" id="deepSleep" min="0" max="24" step="0.5" placeholder="0" oninput="updateSleepProgress()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Sleep Quality (1-10)</label>
+                        <input type="number" class="input-field" id="sleepQuality" min="1" max="10" placeholder="Rate">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Times Woken</label>
+                        <input type="number" class="input-field" id="timesWoken" min="0" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="stat-card" style="margin-top: 20px;">
+                    <div class="stat-value" id="sleepProgress">0%</div>
+                    <div class="stat-label">Deep Sleep Goal Progress</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="sleepProgressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px;">
+                    <label class="input-label">Sleep Notes</label>
+                    <textarea class="textarea-field" id="sleepNotes" placeholder="Factors affecting sleep, dreams, how you feel..."></textarea>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveSleep()">Save Sleep Data</button>
+        </div>
+
+        <!-- Manifestation Section -->
+        <div id="manifestation" class="content-section">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">✨</span>
+                    Manifestation Goals
+                </h2>
+                <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                    Clarity is power. Write your manifestations in present tense as if they've already happened.
+                </p>
+                
+                <div class="input-group">
+                    <label class="input-label">💰 Money Manifestation</label>
+                    <textarea class="textarea-field" id="moneyManifest" placeholder="I am financially abundant. I earn [amount] per month easily..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">❤️ Love & Relationship Manifestation</label>
+                    <textarea class="textarea-field" id="loveManifest" placeholder="I am in a loving, supportive relationship. My partner and I..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">🌟 Abundance Manifestation</label>
+                    <textarea class="textarea-field" id="abundanceManifest" placeholder="I am abundant in all areas of my life. Opportunities flow to me..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">🎖️ Career Manifestation (CSP Officer)</label>
+                    <textarea class="textarea-field" id="careerManifest" placeholder="I am a proud CSP officer. I serve Pakistan with honor. I have achieved my dream career..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">💪 Self-Image & Confidence</label>
+                    <textarea class="textarea-field" id="selfManifest" placeholder="I am the best version of myself. I am confident, capable, and unstoppable..."></textarea>
+                </div>
+
+                <button class="save-btn" onclick="saveManifestations()">Save My Manifestations</button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">🎯</span>
+                    Visualization Exercise
+                </h2>
+                <p style="margin-bottom: 15px; color: var(--text-secondary);">
+                    Spend 5-10 minutes daily visualizing your goals as already achieved. Feel the emotions.
+                </p>
+                
+                <div class="visualization-guide" style="background: var(--background); padding: 20px; border-radius: 10px; line-height: 1.8;">
+                    <p><strong>Step 1:</strong> Find a quiet place, close your eyes, and take deep breaths.</p>
+                    <p><strong>Step 2:</strong> See yourself AS a CSP officer NOW - you're wearing the uniform, walking into your office with confidence and pride.</p>
+                    <p><strong>Step 3:</strong> Feel the abundance - your bank account is full, you're financially secure and comfortable.</p>
+                    <p><strong>Step 4:</strong> Experience the love - you ARE in a beautiful relationship, feel the warmth, connection, and happiness.</p>
+                    <p><strong>Step 5:</strong> Feel deep gratitude because everything HAS ALREADY manifested. It's done. You're living it NOW.</p>
+                    <p style="margin-top: 15px; color: var(--primary); font-weight: 600;">
+                        ✨ Live in the feeling of the wish fulfilled. You ARE it, not becoming it!
+                    </p>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px;">
+                    <label class="input-label">Today's Visualization Notes</label>
+                    <textarea class="textarea-field" id="visualizationNotes" placeholder="What did you visualize today? How did it make you feel?"></textarea>
+                </div>
+
+                <button class="save-btn" onclick="saveVisualization()">Save Visualization</button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📝</span>
+                    Daily Manifestation Journal
+                </h2>
+                <p style="margin-bottom: 15px; color: var(--text-secondary);">
+                    Record signs, synchronicities, and evidence that your manifestations are coming true.
+                </p>
+
+                <div class="input-group">
+                    <label class="input-label">What manifested today?</label>
+                    <textarea class="textarea-field" id="manifestationEvidence" placeholder="I received unexpected money, I felt more confident, I had a positive interaction..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Gratitude (What are you grateful for?)</label>
+                    <textarea class="textarea-field" id="gratitude" placeholder="I am grateful for..."></textarea>
+                </div>
+
+                <button class="save-btn" onclick="saveManifestationJournal()">Save Journal Entry</button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">💎</span>
+                    Quick Manifestation Tips
+                </h2>
+                <div style="background: var(--background); padding: 20px; border-radius: 10px; line-height: 1.8;">
+                    <p>✅ <strong>Write in present tense:</strong> "I am a CSP officer" not "I will become"</p>
+                    <p>✅ <strong>Live in the end:</strong> Feel, think, and act as if it's ALREADY done</p>
+                    <p>✅ <strong>Feel the emotions NOW:</strong> Gratitude, pride, joy as if you're living it today</p>
+                    <p>✅ <strong>Be specific:</strong> Clear, detailed vision of your life AS a CSP officer</p>
+                    <p>✅ <strong>Act as if:</strong> Walk, talk, study like someone who IS already a CSP officer</p>
+                    <p>✅ <strong>Release attachment to "how":</strong> Trust the path, focus on being</p>
+                    <p>✅ <strong>Practice daily:</strong> Read affirmations morning and night in present tense</p>
+                    <p>✅ <strong>Take inspired action:</strong> Study as the CSP officer you ARE</p>
+                    <p style="margin-top: 15px; font-weight: 600; color: var(--primary);">
+                        Remember: You're not becoming a CSP officer - you ARE one. Your 3D reality is just catching up!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Section -->
+        <div id="reminders" class="content-section">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">🔔</span>
+                    Daily Reminders
+                </h2>
+                <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                    Set up reminders for your prayers and study sessions. Enable browser notifications for the best experience.
+                </p>
+                <div class="reminder-list">
+                    <div class="reminder-item">
+                        <div class="reminder-time">Fajr</div>
+                        <div class="reminder-text">Morning prayer reminder</div>
+                        <div class="reminder-toggle" id="reminder-fajr" onclick="toggleReminder('fajr')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Dhuhr</div>
+                        <div class="reminder-text">Afternoon prayer reminder</div>
+                        <div class="reminder-toggle" id="reminder-dhuhr" onclick="toggleReminder('dhuhr')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Asr</div>
+                        <div class="reminder-text">Late afternoon prayer reminder</div>
+                        <div class="reminder-toggle" id="reminder-asr" onclick="toggleReminder('asr')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Maghrib</div>
+                        <div class="reminder-text">Evening prayer reminder</div>
+                        <div class="reminder-toggle" id="reminder-maghrib" onclick="toggleReminder('maghrib')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Isha</div>
+                        <div class="reminder-text">Night prayer reminder</div>
+                        <div class="reminder-toggle" id="reminder-isha" onclick="toggleReminder('isha')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">09:00 AM</div>
+                        <div class="reminder-text">Start study session</div>
+                        <div class="reminder-toggle" id="reminder-study" onclick="toggleReminder('study')"></div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">10:00 PM</div>
+                        <div class="reminder-text">Prepare for sleep</div>
+                        <div class="reminder-toggle" id="reminder-sleep" onclick="toggleReminder('sleep')"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history" class="content-section">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📊</span>
+                    Progress History
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalDays">0</div>
+                        <div class="stat-label">Days Tracked</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgPrayer">0%</div>
+                        <div class="stat-label">Avg Prayer Completion</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgStudy">0h</div>
+                        <div class="stat-label">Avg Daily Study</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgSleep">0h</div>
+                        <div class="stat-label">Avg Deep Sleep</div>
+                    </div>
+                </div>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Affirmations Database - Organized by Category
+        const affirmations = {
+            spiritual: [
+                "Allah is with the patient. Your efforts in tracking your growth show your dedication.",
+                "Indeed, with hardship comes ease. Keep striving, keep growing.",
+                "The best of you are those who learn and teach. Your pursuit of knowledge is noble.",
+                "Do not lose hope, nor be sad. Allah is with us in every step of our journey.",
+                "The most beloved deeds to Allah are those done consistently, even if they are small.",
+                "Your health is a trust from Allah. Taking care of it through proper sleep is worship.",
+                "Seeking knowledge is obligatory. Your dedication to studying is a form of worship.",
+                "Remember Allah in times of ease, and He will remember you in times of difficulty.",
+                "Every small step towards righteousness is recorded and rewarded.",
+                "Sleep is a blessing from Allah. Prioritizing rest shows wisdom and self-care.",
+                "Your prayers are a direct conversation with Allah. Each one brings you closer to Him.",
+                "Consistency in worship builds a strong foundation for success in all areas of life.",
+                "The one who seeks knowledge takes a path to Paradise. Keep going!",
+                "Allah does not burden a soul beyond that it can bear. Take it one day at a time.",
+                "Your good deeds, no matter how small, are seeds of goodness in the world."
+            ],
+            money: [
+                "I am a magnet for wealth and abundance. Money flows to me effortlessly.",
+                "I am worthy of financial abundance. Wealth is my birthright.",
+                "I attract lucrative opportunities that multiply my income daily.",
+                "Money comes to me easily and frequently from multiple sources.",
+                "I am financially free and secure. My income exceeds my expenses.",
+                "The universe provides me with more money than I need.",
+                "I make smart financial decisions that create lasting wealth.",
+                "I deserve to be paid well for my skills and talents.",
+                "My bank account grows continuously. I am prosperous in every way.",
+                "I release all resistance to attracting money. I am open to receiving wealth.",
+                "Financial success is my natural state. I claim my abundance now.",
+                "Every rupee I spend comes back to me multiplied.",
+                "I am aligned with the energy of wealth and success.",
+                "My positive money mindset attracts financial opportunities.",
+                "I am grateful for the abundance that flows into my life."
+            ],
+            love: [
+                "I am worthy of deep, unconditional love and I attract it effortlessly.",
+                "Love flows to me from all directions. I am surrounded by loving relationships.",
+                "I radiate love and attract my perfect partner into my life.",
+                "I am ready to give and receive love in its purest form.",
+                "The universe is bringing my soulmate closer to me every day.",
+                "I deserve a relationship filled with trust, respect, and genuine connection.",
+                "Love finds me wherever I go. I am a magnet for meaningful relationships.",
+                "I release all past hurt and open my heart to new love.",
+                "My ideal partner is searching for me just as I am searching for them.",
+                "I am complete within myself and ready to share my life with someone special.",
+                "I attract people who cherish, respect, and value me.",
+                "Divine timing is bringing the right person into my life.",
+                "I am lovable, attractive, and deserving of a beautiful relationship.",
+                "My heart is open to giving and receiving authentic love.",
+                "I trust that Allah has planned the perfect partner for me."
+            ],
+            abundance: [
+                "I live in a universe of infinite abundance and prosperity.",
+                "Everything I need comes to me at the perfect time.",
+                "I am abundant in health, wealth, love, and happiness.",
+                "Abundance is my natural state of being. I accept it fully.",
+                "I attract abundance in all areas of my life effortlessly.",
+                "The more grateful I am, the more abundance I receive.",
+                "I am worthy of all the blessings flowing into my life.",
+                "Opportunities for abundance surround me everywhere I look.",
+                "I am open to receiving all forms of abundance the universe offers.",
+                "My life is filled with limitless possibilities and resources.",
+                "I embrace abundance with gratitude and joy.",
+                "Success and prosperity are attracted to me naturally.",
+                "I deserve to live abundantly in every aspect of my life.",
+                "The universe provides me with everything I desire and more.",
+                "I am a powerful creator of abundance and success."
+            ],
+            career: [
+                "I am a proud CSP officer serving Pakistan with honor and integrity.",
+                "I wear the CSP badge with dignity. I have achieved my dream career.",
+                "I am living my dream as a respected civil servant. My hard work paid off.",
+                "I am exactly where I always knew I would be - in the Civil Service of Pakistan.",
+                "My CSS success story inspires others. I cleared it with excellence.",
+                "I serve my country with wisdom, compassion, and leadership as a CSP officer.",
+                "I am financially secure and respected in my role. My career is fulfilling.",
+                "I wake up every day grateful to be serving Pakistan as a CSP officer.",
+                "My family is proud of me. I am a CSP officer living my purpose.",
+                "I make important decisions that positively impact Pakistan. I am a leader.",
+                "I have the position, respect, and influence I always dreamed of.",
+                "I am contributing to Pakistan's development through my work in civil service.",
+                "My career allows me to live abundantly while serving my nation.",
+                "I am the CSP officer I always visualized myself becoming. I made it.",
+                "I balance my successful career with my spiritual and personal life perfectly."
+            ],
+            self_confidence: [
+                "I am the best version of myself, constantly growing and improving.",
+                "I trust myself completely. I make excellent decisions.",
+                "I am confident, capable, and ready to conquer any challenge.",
+                "I believe in my abilities. I am skilled, talented, and smart.",
+                "I am unstoppable. Nothing can hold me back from my goals.",
+                "I radiate confidence and people are naturally drawn to me.",
+                "I am proud of who I am and who I am becoming.",
+                "My potential is unlimited. I can achieve anything I set my mind to.",
+                "I am powerful beyond measure. Success is inevitable for me.",
+                "I trust my journey. Everything is unfolding perfectly for me.",
+                "I am worthy of all the success and happiness I desire.",
+                "I am bold, brave, and brilliant. I take action with confidence.",
+                "I am exactly where I need to be, learning what I need to learn.",
+                "I embrace my uniqueness. There is no one else like me.",
+                "I am the best, and I prove it every single day through my actions."
+            ]
+        };
+
+        let currentAffirmationCategory = 'spiritual';
+
+        // State Management
+        let todayData = {
+            date: new Date().toISOString().split('T')[0],
+            prayers: {
+                fajr: false,
+                dhuhr: false,
+                asr: false,
+                maghrib: false,
+                isha: false
+            },
+            quran: '',
+            goodDeed: '',
+            study: {
+                session1: 0,
+                session2: 0,
+                session3: 0,
+                session4: 0,
+                session5: 0,
+                subject: '',
+                focus: 0,
+                notes: ''
+            },
+            sleep: {
+                bedtime: '',
+                wakeTime: '',
+                total: 0,
+                deep: 0,
+                quality: 0,
+                woken: 0,
+                notes: ''
+            },
+            manifestation: {
+                visualization: '',
+                evidence: '',
+                gratitude: ''
+            }
+        };
+
+        let manifestationGoals = {
+            money: '',
+            love: '',
+            abundance: '',
+            career: '',
+            self: ''
+        };
+
+        let reminders = {
+            fajr: false,
+            dhuhr: false,
+            asr: false,
+            maghrib: false,
+            isha: false,
+            study: false,
+            sleep: false
+        };
+
+        let history = [];
+
+        // Initialize App
+        function initApp() {
+            updateDate();
+            
+            // Load saved affirmation category preference
+            const savedCategory = localStorage.getItem('affirmationCategory') || 'spiritual';
+            currentAffirmationCategory = savedCategory;
+            document.querySelector(`[data-category="${savedCategory}"]`)?.classList.add('active');
+            document.querySelector('[data-category="spiritual"]')?.classList.remove('active');
+            
+            generateAffirmation();
+            loadData();
+            loadReminders();
+            loadHistory();
+            requestNotificationPermission();
+            setInterval(checkReminders, 60000); // Check every minute
+        }
+
+        // Update Date Display
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = 
+                new Date().toLocaleDateString('en-US', options);
+        }
+
+        // Generate Random Affirmation
+        function generateAffirmation() {
+            const categoryAffirmations = affirmations[currentAffirmationCategory];
+            const randomIndex = Math.floor(Math.random() * categoryAffirmations.length);
+            document.getElementById('affirmationText').textContent = categoryAffirmations[randomIndex];
+        }
+
+        // Change Affirmation Category
+        function changeAffirmationCategory(category) {
+            currentAffirmationCategory = category;
+            
+            // Update button states
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            
+            // Generate new affirmation from selected category
+            generateAffirmation();
+            
+            // Save preference
+            localStorage.setItem('affirmationCategory', category);
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+
+            // Update sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+
+            // Load fresh data for history tab
+            if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Prayer Toggle
+        function togglePrayer(prayer) {
+            todayData.prayers[prayer] = !todayData.prayers[prayer];
+            const statusEl = document.getElementById(`${prayer}-status`);
+            const itemEl = statusEl.closest('.prayer-item');
+            
+            if (todayData.prayers[prayer]) {
+                statusEl.textContent = '✅';
+                itemEl.classList.add('completed');
+            } else {
+                statusEl.textContent = '⭕';
+                itemEl.classList.remove('completed');
+            }
+            
+            updatePrayerProgress();
+        }
+
+        // Update Prayer Progress
+        function updatePrayerProgress() {
+            const completed = Object.values(todayData.prayers).filter(p => p).length;
+            const percentage = (completed / 5) * 100;
+            document.getElementById('prayerCompletion').textContent = `${percentage}%`;
+            document.getElementById('prayerProgress').style.width = `${percentage}%`;
+        }
+
+        // Update Study Total
+        function updateStudyTotal() {
+            const total = ['study1', 'study2', 'study3', 'study4', 'study5']
+                .reduce((sum, id) => sum + (parseFloat(document.getElementById(id).value) || 0), 0);
+            
+            todayData.study.session1 = parseFloat(document.getElementById('study1').value) || 0;
+            todayData.study.session2 = parseFloat(document.getElementById('study2').value) || 0;
+            todayData.study.session3 = parseFloat(document.getElementById('study3').value) || 0;
+            todayData.study.session4 = parseFloat(document.getElementById('study4').value) || 0;
+            todayData.study.session5 = parseFloat(document.getElementById('study5').value) || 0;
+            
+            document.getElementById('studyTotal').textContent = total.toFixed(1);
+            const percentage = Math.min((total / 12) * 100, 100);
+            document.getElementById('studyProgress').style.width = `${percentage}%`;
+        }
+
+        // Update Sleep Progress
+        function updateSleepProgress() {
+            const deep = parseFloat(document.getElementById('deepSleep').value) || 0;
+            const percentage = Math.min((deep / 6) * 100, 100);
+            document.getElementById('sleepProgress').textContent = `${percentage.toFixed(0)}%`;
+            document.getElementById('sleepProgressBar').style.width = `${percentage}%`;
+        }
+
+        // Save Functions
+        function saveSpiritual() {
+            todayData.quran = document.getElementById('quranReading').value;
+            todayData.goodDeed = document.getElementById('goodDeed').value;
+            saveData();
+            showSuccess('Spiritual progress saved! 🌟');
+        }
+
+        function saveStudy() {
+            todayData.study.subject = document.getElementById('studySubject').value;
+            todayData.study.focus = parseInt(document.getElementById('focusLevel').value) || 0;
+            todayData.study.notes = document.getElementById('studyNotes').value;
+            saveData();
+            showSuccess('Study progress saved! 📚');
+        }
+
+        function saveSleep() {
+            todayData.sleep.bedtime = document.getElementById('bedtime').value;
+            todayData.sleep.wakeTime = document.getElementById('wakeTime').value;
+            todayData.sleep.total = parseFloat(document.getElementById('totalSleep').value) || 0;
+            todayData.sleep.deep = parseFloat(document.getElementById('deepSleep').value) || 0;
+            todayData.sleep.quality = parseInt(document.getElementById('sleepQuality').value) || 0;
+            todayData.sleep.woken = parseInt(document.getElementById('timesWoken').value) || 0;
+            todayData.sleep.notes = document.getElementById('sleepNotes').value;
+            saveData();
+            showSuccess('Sleep data saved! 💤');
+        }
+
+        function saveManifestations() {
+            manifestationGoals.money = document.getElementById('moneyManifest').value;
+            manifestationGoals.love = document.getElementById('loveManifest').value;
+            manifestationGoals.abundance = document.getElementById('abundanceManifest').value;
+            manifestationGoals.career = document.getElementById('careerManifest').value;
+            manifestationGoals.self = document.getElementById('selfManifest').value;
+            localStorage.setItem('manifestationGoals', JSON.stringify(manifestationGoals));
+            showSuccess('Manifestation goals saved! ✨');
+        }
+
+        function saveVisualization() {
+            todayData.manifestation.visualization = document.getElementById('visualizationNotes').value;
+            saveData();
+            showSuccess('Visualization notes saved! 🎯');
+        }
+
+        function saveManifestationJournal() {
+            todayData.manifestation.evidence = document.getElementById('manifestationEvidence').value;
+            todayData.manifestation.gratitude = document.getElementById('gratitude').value;
+            saveData();
+            showSuccess('Manifestation journal saved! 📝');
+        }
+
+        // Local Storage Functions
+        function saveData() {
+            localStorage.setItem('todayData', JSON.stringify(todayData));
+            updateHistoryIfNeeded();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('todayData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                // Check if it's today's data
+                if (data.date === todayData.date) {
+                    todayData = data;
+                    restoreUI();
+                }
+            }
+            
+            // Load manifestation goals (these persist across days)
+            const savedGoals = localStorage.getItem('manifestationGoals');
+            if (savedGoals) {
+                manifestationGoals = JSON.parse(savedGoals);
+                restoreManifestationGoals();
+            }
+        }
+
+        function restoreManifestationGoals() {
+            document.getElementById('moneyManifest').value = manifestationGoals.money || '';
+            document.getElementById('loveManifest').value = manifestationGoals.love || '';
+            document.getElementById('abundanceManifest').value = manifestationGoals.abundance || '';
+            document.getElementById('careerManifest').value = manifestationGoals.career || '';
+            document.getElementById('selfManifest').value = manifestationGoals.self || '';
+        }
+
+        function restoreUI() {
+            // Restore prayers
+            Object.keys(todayData.prayers).forEach(prayer => {
+                if (todayData.prayers[prayer]) {
+                    document.getElementById(`${prayer}-status`).textContent = '✅';
+                    document.getElementById(`${prayer}-status`).closest('.prayer-item').classList.add('completed');
+                }
+            });
+            updatePrayerProgress();
+
+            // Restore other fields
+            document.getElementById('quranReading').value = todayData.quran;
+            document.getElementById('goodDeed').value = todayData.goodDeed;
+            
+            document.getElementById('study1').value = todayData.study.session1 || '';
+            document.getElementById('study2').value = todayData.study.session2 || '';
+            document.getElementById('study3').value = todayData.study.session3 || '';
+            document.getElementById('study4').value = todayData.study.session4 || '';
+            document.getElementById('study5').value = todayData.study.session5 || '';
+            document.getElementById('studySubject').value = todayData.study.subject;
+            document.getElementById('focusLevel').value = todayData.study.focus || '';
+            document.getElementById('studyNotes').value = todayData.study.notes;
+            updateStudyTotal();
+
+            document.getElementById('bedtime').value = todayData.sleep.bedtime;
+            document.getElementById('wakeTime').value = todayData.sleep.wakeTime;
+            document.getElementById('totalSleep').value = todayData.sleep.total || '';
+            document.getElementById('deepSleep').value = todayData.sleep.deep || '';
+            document.getElementById('sleepQuality').value = todayData.sleep.quality || '';
+            document.getElementById('timesWoken').value = todayData.sleep.woken || '';
+            document.getElementById('sleepNotes').value = todayData.sleep.notes;
+            updateSleepProgress();
+            
+            // Restore manifestation journal
+            document.getElementById('visualizationNotes').value = todayData.manifestation.visualization || '';
+            document.getElementById('manifestationEvidence').value = todayData.manifestation.evidence || '';
+            document.getElementById('gratitude').value = todayData.manifestation.gratitude || '';
+        }
+
+        // History Management
+        function updateHistoryIfNeeded() {
+            const history = JSON.parse(localStorage.getItem('history') || '[]');
+            const existingIndex = history.findIndex(h => h.date === todayData.date);
+            
+            if (existingIndex >= 0) {
+                history[existingIndex] = { ...todayData };
+            } else {
+                history.push({ ...todayData });
+            }
+            
+            // Keep only last 30 days
+            if (history.length > 30) {
+                history.shift();
+            }
+            
+            localStorage.setItem('history', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('history') || '[]');
+            
+            // Calculate stats
+            if (history.length > 0) {
+                document.getElementById('totalDays').textContent = history.length;
+                
+                const avgPrayer = history.reduce((sum, day) => {
+                    const completed = Object.values(day.prayers).filter(p => p).length;
+                    return sum + (completed / 5);
+                }, 0) / history.length;
+                document.getElementById('avgPrayer').textContent = `${(avgPrayer * 100).toFixed(0)}%`;
+                
+                const avgStudy = history.reduce((sum, day) => {
+                    return sum + (day.study.session1 + day.study.session2 + day.study.session3 + 
+                                  day.study.session4 + day.study.session5);
+                }, 0) / history.length;
+                document.getElementById('avgStudy').textContent = `${avgStudy.toFixed(1)}h`;
+                
+                const avgSleep = history.reduce((sum, day) => sum + (day.sleep.deep || 0), 0) / history.length;
+                document.getElementById('avgSleep').textContent = `${avgSleep.toFixed(1)}h`;
+                
+                // Display recent history
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = history.slice(-10).reverse().map(day => {
+                    const prayerCount = Object.values(day.prayers).filter(p => p).length;
+                    const studyTotal = day.study.session1 + day.study.session2 + day.study.session3 + 
+                                      day.study.session4 + day.study.session5;
+                    
+                    return `
+                        <div class="history-item">
+                            <div class="history-date">${new Date(day.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</div>
+                            <div class="history-stats">
+                                <span>🕌 ${prayerCount}/5 prayers</span>
+                                <span>📚 ${studyTotal.toFixed(1)}h study</span>
+                                <span>💤 ${(day.sleep.deep || 0).toFixed(1)}h deep sleep</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Reminders
+        function toggleReminder(type) {
+            reminders[type] = !reminders[type];
+            const toggle = document.getElementById(`reminder-${type}`);
+            
+            if (reminders[type]) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+            
+            localStorage.setItem('reminders', JSON.stringify(reminders));
+        }
+
+        function loadReminders() {
+            const saved = localStorage.getItem('reminders');
+            if (saved) {
+                reminders = JSON.parse(saved);
+                Object.keys(reminders).forEach(type => {
+                    if (reminders[type]) {
+                        document.getElementById(`reminder-${type}`).classList.add('active');
+                    }
+                });
+            }
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function checkReminders() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            
+            // Example reminder times (customize based on your location)
+            const reminderTimes = {
+                fajr: { hour: 5, minute: 0 },
+                dhuhr: { hour: 13, minute: 0 },
+                asr: { hour: 16, minute: 30 },
+                maghrib: { hour: 18, minute: 30 },
+                isha: { hour: 20, minute: 0 },
+                study: { hour: 9, minute: 0 },
+                sleep: { hour: 22, minute: 0 }
+            };
+            
+            Object.keys(reminders).forEach(type => {
+                if (reminders[type] && reminderTimes[type]) {
+                    if (hour === reminderTimes[type].hour && minute === reminderTimes[type].minute) {
+                        const messages = {
+                            fajr: 'Time for Fajr prayer 🌅',
+                            dhuhr: 'Time for Dhuhr prayer ☀️',
+                            asr: 'Time for Asr prayer 🌤️',
+                            maghrib: 'Time for Maghrib prayer 🌆',
+                            isha: 'Time for Isha prayer 🌙',
+                            study: 'Time to start your study session 📚',
+                            sleep: 'Time to prepare for sleep 💤'
+                        };
+                        
+                        new Notification('Lubna\'s Mindfulness Tracker', {
+                            body: messages[type],
+                            icon: '🌙'
+                        });
+                    }
+                }
+            });
+        }
+
+        // Success Message
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initApp);
+
+        // Auto-save periodically
+        setInterval(() => {
+            saveData();
+        }, 60000); // Every minute
+
+        // PWA Installation
+        let deferredPrompt;
+        const installBanner = document.createElement('div');
+        installBanner.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #1a5f4f 0%, #2d8a73 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(26, 95, 79, 0.4);
+            display: none;
+            z-index: 10000;
+            animation: slideUp 0.4s ease-out;
+        `;
+        installBanner.innerHTML = `
+            <div style="margin-bottom: 10px; font-weight: 600; font-size: 1.1em;">📱 Install App on Your Phone</div>
+            <div style="margin-bottom: 15px; font-size: 0.95em; opacity: 0.95;">Add to your home screen for easy access, just like WhatsApp!</div>
+            <div style="display: flex; gap: 10px;">
+                <button id="installBtn" style="flex: 1; padding: 12px; background: white; color: #1a5f4f; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Install Now</button>
+                <button id="dismissBtn" style="padding: 12px 20px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer;">Later</button>
+            </div>
+        `;
+        document.body.appendChild(installBanner);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install banner after 3 seconds
+            setTimeout(() => {
+                installBanner.style.display = 'block';
+            }, 3000);
+        });
+
+        document.getElementById('installBtn')?.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBanner.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        document.getElementById('dismissBtn')?.addEventListener('click', () => {
+            installBanner.style.display = 'none';
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+
+        // Add keyframe animation for install banner
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideUp {
+                from { transform: translateY(100px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
